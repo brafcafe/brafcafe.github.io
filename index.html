@@ -128,6 +128,7 @@ button{font:inherit;cursor:pointer}
       <button class="btn red hidden" id="redeemBtn" type="button">Выдать подарок (для бариста)</button>
       <button class="btn dark" id="walletBtn" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Добавить в Apple Wallet</button>
       <button class="small" id="manualWallet" type="button" style="background:none;border:0;text-decoration:underline;min-height:32px">Не добавляется? Добавить в Wallet вручную</button>
+      <div class="small hidden" id="wShareRow">Окно Wallet не открылось? <a id="wShare" href="#" style="color:var(--red)">Добавить через страницу карты</a></div>
       <button class="btn out" id="homeBtn" type="button">Добавить на экран «Домой»</button>
       <div class="small" id="giftsInfo"></div>
     </div>
@@ -284,30 +285,84 @@ function qrPng(text){
 }
 function b64ToBlob(b64){ const bin = atob(b64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u], {type:'application/vnd.apple.pkpass'}); }
 function blobToB64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); }); }
-async function fetchPass(c, pro){
-  const body = { barcodeValue:'BRAF-'+c.id, barcodeFormat:'QR', logoText:'Braf Cafe', description:'Braf Cafe Club', colorPreset:'red',
-    primaryFields:[{label:'CAFE CLUB', value:'6-й кофе в подарок'}],
-    secondaryFields:[{label:'Номер карты', value:c.id.slice(0,3)+' '+c.id.slice(3)}] };
-  if (pro){ body.color = '#A82235'; body.backFields = [{label:'Прогресс и отметки', value:'brafcafe.github.io'}]; }
-  const r = await fetch('https://api.walletwallet.dev/api/pkpass', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+WW_KEY}, body:JSON.stringify(body) });
+/* ===== Apple Wallet ===== */
+const CUP_D = ['M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z','M16 11h1.5a2.5 2.5 0 0 1 0 5H16','M8 3v3M12 3v3'];
+const GIFT_D = ['M3 9h18v3H3z','M5 12v8h14v-8M12 9v11','M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z'];
+function drawIcon(g, paths, cx, cy, size, color, lw){
+  g.save(); g.translate(cx - size/2, cy - size/2); g.scale(size/24, size/24);
+  g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  paths.forEach(d => g.stroke(new Path2D(d))); g.restore();
+}
+function stripPng(count){
+  const W = 1125, H = 432, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#A82235'; g.fillRect(0,0,W,H);
+  g.fillStyle = 'rgba(255,255,255,0.06)'; for (let i=0;i<9;i++){ g.beginPath(); g.arc(W-60, -40, 120 + i*70, 0, Math.PI*2); g.lineWidth = 2; g.strokeStyle='rgba(255,255,255,0.05)'; g.stroke(); }
+  const ready = count >= GOAL, n = GOAL + 1, r = 66, gap = (W - 2*90 - n*2*r) / (n-1), y = 190;
+  for (let i=0;i<n;i++){
+    const cx = 90 + r + i*(2*r + gap);
+    g.beginPath(); g.arc(cx, y, r, 0, Math.PI*2);
+    if (i < GOAL){
+      if (i < count){ g.fillStyle = '#FFFFFF'; g.fill(); drawIcon(g, CUP_D, cx+4, y, 80, '#A82235', 2.2); }
+      else { g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.45)'; g.stroke(); }
+    } else {
+      if (ready){ g.fillStyle = '#FFD27A'; g.fill(); drawIcon(g, GIFT_D, cx, y, 80, '#A82235', 2.2); }
+      else { g.setLineDash([14,10]); g.lineWidth = 5; g.strokeStyle = '#FFFFFF'; g.stroke(); g.setLineDash([]); drawIcon(g, GIFT_D, cx, y, 70, '#FFFFFF', 2); }
+    }
+  }
+  g.fillStyle = '#FFFFFF'; g.font = '600 40px -apple-system, Helvetica, Arial, sans-serif'; g.textAlign = 'center';
+  g.fillText(ready ? 'Шестой кофе — в подарок!' : 'Каждый шестой кофе — в подарок', W/2, 350);
+  return cv.toDataURL('image/png');
+}
+function markPng(size, bg){
+  const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d');
+  if (bg){ g.fillStyle = bg; g.fillRect(0,0,size,size); }
+  g.beginPath(); g.arc(size/2, size/2, size*0.44, 0, Math.PI*2); g.fillStyle = '#FFFFFF'; g.fill();
+  g.fillStyle = '#A82235'; g.font = '800 ' + Math.round(size*0.56) + 'px -apple-system, Helvetica, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B', size/2, size/2 + size*0.03);
+  return cv.toDataURL('image/png');
+}
+function passBody(c, pro){
+  const ready = c.count >= GOAL, num = c.id.slice(0,3) + ' ' + c.id.slice(3);
+  const body = { barcodeValue:'BRAF-'+c.id, barcodeFormat:'QR', barcodeAltText:num, logoText:'Braf Cafe', organizationName:'Braf Cafe', description:'Braf Cafe Club',
+    colorPreset:'red',
+    headerFields:[{ label:'КОФЕ', value: ready ? 'ПОДАРОК' : Math.min(c.count,GOAL)+' из '+GOAL, changeMessage:'Braf Cafe: %@' }],
+    secondaryFields:[{ label:'КЛУБ', value:'Cafe Club' }, { label:'НОМЕР КАРТЫ', value:num }],
+    backFields:[{ label:'Как это работает', value:'Показывайте карту на кассе при покупке кофе. Пять кофе — и шестой в подарок.' },
+                { label:'Прогресс и отметки', value:'https://brafcafe.github.io' }] };
+  if (pro){ body.color = '#A82235'; body.stripURL = stripPng(c.count); body.logoURL = markPng(160); body.iconURL = markPng(120, '#A82235'); }
+  return body;
+}
+const WW = 'https://api.walletwallet.dev/api/passes';
+function wwHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+WW_KEY}; }
+function walletRec(c){ try { const r = JSON.parse(localStorage.getItem(KEY+'_wallet')||'null'); return r && r.id === c.id ? r : null; } catch(e){ return null; } }
+async function createPass(c){
+  let r = await fetch(WW, { method:'POST', headers:wwHeaders(), body:JSON.stringify(passBody(c, true)) });
+  if (!r.ok) r = await fetch(WW, { method:'POST', headers:wwHeaders(), body:JSON.stringify(passBody(c, false)) });
   if (!r.ok) throw new Error('HTTP '+r.status);
-  return await r.blob();
+  const j = await r.json();
+  const rec = { id:c.id, serial:j.serialNumber, share:j.shareUrl, pass:j.applePass, synced:c.count };
+  try { localStorage.setItem(KEY+'_wallet', JSON.stringify(rec)); } catch(e){}
+  return rec;
+}
+async function syncWallet(c){
+  const rec = walletRec(c); if (!rec || !rec.serial || rec.synced === c.count) return;
+  try {
+    let r = await fetch(WW + '/' + encodeURIComponent(rec.serial), { method:'PUT', headers:wwHeaders(), body:JSON.stringify(passBody(c, true)) });
+    if (!r.ok) r = await fetch(WW + '/' + encodeURIComponent(rec.serial), { method:'PUT', headers:wwHeaders(), body:JSON.stringify(passBody(c, false)) });
+    if (r.ok){ rec.synced = c.count; try { localStorage.setItem(KEY+'_wallet', JSON.stringify(rec)); } catch(e){} }
+  } catch(e){}
 }
 async function addToWallet(){
   const c = load(); if(!c) return;
   const btn = $('walletBtn'); btn.disabled = true; const old = btn.lastChild.textContent; btn.lastChild.textContent = 'Готовим карту…';
   try {
-    let b64 = null; try { b64 = localStorage.getItem(KEY+'_pass_'+c.id); } catch(e){}
-    let blob;
-    if (b64) blob = b64ToBlob(b64);
-    else {
-      try { blob = await fetchPass(c, true); } catch(e){ blob = await fetchPass(c, false); }
-      try { localStorage.setItem(KEY+'_pass_'+c.id, await blobToB64(blob)); } catch(e){}
-      blob = new Blob([blob], {type:'application/vnd.apple.pkpass'});
-    }
-    const url = URL.createObjectURL(blob);
+    let rec = walletRec(c);
+    if (!rec || !rec.pass) rec = await createPass(c);
+    else syncWallet(c);
+    const url = URL.createObjectURL(b64ToBlob(rec.pass));
     const a = document.createElement('a'); a.href = url; a.download = 'BrafCafe.pkpass'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    if (rec.share && /^https:\/\//.test(rec.share)){ $('wShare').href = rec.share; $('wShareRow').classList.remove('hidden'); }
   } catch(e){
     toast('Не получилось — добавьте карту вручную'); openWallet();
   } finally { btn.disabled = false; btn.lastChild.textContent = old; }
@@ -357,7 +412,7 @@ function doAction(a){
   const c = load(); if(!c) return;
   if (a==='stamp' && c.count < GOAL){ c.count++; c.history=(c.history||[]).concat(Date.now()).slice(-50); if(save(c)){ toast('+1 кофе отмечен'); } }
   if (a==='redeem' && c.count >= GOAL){ c.count = 0; c.gifts=(c.gifts||0)+1; if(save(c)){ toast('Подарочный кофе выдан'); } }
-  showCard(c);
+  showCard(c); syncWallet(c);
 }
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.add('hidden'),2200); }
 
