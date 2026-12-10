@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Braf Cafe Club</title>
+<meta name="theme-color" content="#A82235">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Braf Club">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--red:#A82235;--red-d:#861A2A;--ink:#1C1B1A;--mute:#6B665F;--bg:#F5F1EE}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+/* get */
+.hero{background:var(--red);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 56px) 28px 36px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.brand{font-size:13px;font-weight:700;letter-spacing:.3em}
+.hero h1{margin:0;font-size:44px;line-height:1;font-weight:800;letter-spacing:.01em}
+.hero p{margin:0;font-size:16px}
+.body{padding:32px 28px 0;display:flex;flex-direction:column;gap:22px;flex:1}
+.body h2{margin:0 0 6px;font-size:22px}
+.lead{margin:0;font-size:15px;line-height:1.5;color:#5E5A55}
+.row6{display:flex;justify-content:space-between}
+.dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dot.full{background:var(--red);color:#fff}
+.dot.gift{border:2px dashed var(--red);color:var(--red)}
+.steps{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4}
+.steps div{display:flex;gap:10px}.steps b{color:var(--red)}
+.foot{padding:24px 28px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;gap:12px;align-items:center}
+.btn{width:100%;min-height:54px;border-radius:14px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.red{background:var(--red);color:#fff}.btn.red:active{background:var(--red-d)}
+.btn.out{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.dark{background:#000;color:#fff}
+.small{font-size:13px;color:var(--mute);text-align:center;line-height:1.45}
+/* card */
+#card{background:var(--bg)}
+.cwrap{padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:18px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.top h1{margin:0;font-size:24px}
+.pass{background:var(--red);color:#fff;border-radius:22px;overflow:hidden}
+.pass-h{padding:20px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.pass-h .club{font-weight:800;font-size:18px}
+.prog{padding:20px 22px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.prog .lbl{font-size:12px;opacity:.85}
+.prog .num{font-size:34px;font-weight:800;line-height:1.05}
+.prog .hint{font-size:13px;text-align:right;line-height:1.35;max-width:150px}
+.stamps{padding:14px 22px 22px;display:flex;justify-content:space-between}
+.st{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.st.on{background:#fff;color:var(--red)}
+.st.off{border:2px solid rgba(255,255,255,.55)}
+.st.gift{border:2px dashed #fff;color:#fff}
+.st.gift.ready{background:#fff;color:var(--red);border-style:solid;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.qrbox{background:#fff;color:var(--ink);margin:0 14px 14px;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.qrbox svg{width:170px;height:170px}
+.code{font-size:26px;font-weight:800;letter-spacing:.14em}
+.banner{background:#fff;border:2px solid var(--red);color:var(--red);border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;font-size:16px}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:14px}
+.sheet h3{margin:0;font-size:20px}
+.pins{display:flex;justify-content:center;gap:14px;margin:6px 0}
+.pins i{width:14px;height:14px;border-radius:50%;border:2px solid var(--red)}
+.pins i.f{background:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{min-height:58px;border-radius:14px;border:0;background:#F2EEEA;font-size:24px;font-weight:600;color:var(--ink)}
+.pad button:active{background:#E3DDD7}
+.err{color:var(--red);font-size:14px;text-align:center;min-height:20px}
+.howto ol{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .3s}
+</style>
+</head>
+<body>
+
+<!-- Экран 1: получить карту -->
+<div id="get" class="wrap hidden">
+  <div class="hero">
+    <div class="brand">BRAF CAFE</div>
+    <h1>CAFE CLUB</h1>
+    <p>Каждый шестой кофе — в подарок</p>
+  </div>
+  <div class="body">
+    <div>
+      <h2>Как это работает</h2>
+      <p class="lead">Показывайте карту на кассе при каждой покупке кофе. Пять кофе — и шестой мы угостим.</p>
+    </div>
+    <div class="row6" id="demoRow"></div>
+    <div class="steps">
+      <div><b>1</b><span>Нажмите «Получить карту»</span></div>
+      <div><b>2</b><span>Получите личный QR-код и номер карты</span></div>
+      <div><b>3</b><span>Добавьте карту на экран «Домой», чтобы она всегда была под рукой</span></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn red" id="createBtn" type="button">Получить карту</button>
+    <div class="small">Без регистрации · бесплатно</div>
+  </div>
+</div>
+
+<!-- Экран 2: карта -->
+<div id="card" class="wrap hidden">
+  <div class="cwrap">
+    <div class="top"><h1>Ваша карта</h1><div class="small">Braf Cafe</div></div>
+    <div class="pass">
+      <div class="pass-h"><div class="brand" style="font-size:12px">BRAF CAFE</div><div class="club">CAFE CLUB</div></div>
+      <div class="prog">
+        <div><div class="lbl">Кофе куплено</div><div class="num" id="num">0 из 5</div></div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="stamps" id="stamps"></div>
+      <div class="qrbox">
+        <div id="qr" role="img" aria-label="QR-код карты"></div>
+        <div class="code" id="code"></div>
+        <div class="small">Покажите на кассе — бариста отметит кофе</div>
+      </div>
+    </div>
+    <div class="banner hidden" id="giftBanner">Шестой кофе — в подарок! Скажите бариста</div>
+    <div class="actions">
+      <button class="btn red" id="stampBtn" type="button">Отметить кофе (для бариста)</button>
+      <button class="btn red hidden" id="redeemBtn" type="button">Выдать подарок (для бариста)</button>
+      <button class="btn out" id="homeBtn" type="button">Добавить на экран «Домой»</button>
+      <div class="small" id="giftsInfo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ПИН бариста -->
+<div class="veil hidden" id="pinVeil">
+  <div class="sheet" id="pinSheet">
+    <h3 id="pinTitle">ПИН бариста</h3>
+    <div class="small" id="pinSub">Введите ПИН, чтобы отметить кофе</div>
+    <div class="pins" id="pins"><i></i><i></i><i></i><i></i></div>
+    <div class="err" id="pinErr"></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn out" id="pinCancel" type="button">Отмена</button>
+  </div>
+</div>
+
+<!-- Инструкция: на экран Домой -->
+<div class="veil hidden" id="homeVeil">
+  <div class="sheet howto">
+    <h3>Карта на экране «Домой»</h3>
+    <div><b>iPhone (Safari)</b>
+      <ol><li>Нажмите кнопку «Поделиться» (квадрат со стрелкой)</li><li>Выберите «На экран „Домой“»</li><li>Нажмите «Добавить»</li></ol></div>
+    <div><b>Android (Chrome)</b>
+      <ol><li>Нажмите ⋮ в правом верхнем углу</li><li>Выберите «Добавить на главный экран»</li></ol></div>
+    <div class="small">Открывайте карту с иконки Braf Club — так прогресс точно сохранится.</div>
+    <button class="btn red" id="homeClose" type="button">Понятно</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* ===== НАСТРОЙКИ ===== */
+const GOAL = 5;                       // сколько кофе купить, чтобы следующий был в подарок
+const SALT = 'braf-club:';
+const PIN_HASH = 'f06adfa1db9133eb3a64f86ea2628e49150902a564a875b06d9eefec140aee49'; // SHA-256 от SALT + ПИН
+const KEY = 'braf_club_card_v1';
+/* ===================== */
+
+// Minimal QR encoder: version 1, ECC level M, byte mode (up to 14 bytes)
+function qrMatrix(text){
+  const size=21, bytes=Array.from(new TextEncoder().encode(text));
+  if(bytes.length>14) throw new Error('too long');
+  const bits=[]; const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1);};
+  put(4,4); put(bytes.length,8); bytes.forEach(b=>put(b,8));
+  const cap=16*8; for(let i=0;i<4&&bits.length<cap;i++)bits.push(0);
+  while(bits.length%8)bits.push(0);
+  const data=[]; for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];data.push(v);}
+  for(let p=0;data.length<16;p++)data.push(p%2?0x11:0xEC);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;};
+  const deg=10; const div=new Array(deg).fill(0); div[deg-1]=1; let root=1;
+  for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],root);if(j+1<deg)div[j]^=div[j+1];}root=mul(root,2);}
+  const ec=new Array(deg).fill(0);
+  data.forEach(b=>{const f=b^ec.shift();ec.push(0);div.forEach((c,i)=>ec[i]^=mul(c,f));});
+  const all=data.concat(ec);
+  const m=[...Array(size)].map(()=>Array(size).fill(false)), fn=[...Array(size)].map(()=>Array(size).fill(false));
+  const set=(x,y,d)=>{m[y][x]=d;fn[y][x]=true;};
+  for(let i=0;i<size;i++){set(6,i,i%2==0);set(i,6,i%2==0);}
+  [[3,3],[size-4,3],[3,size-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=size||y>=size)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!=2&&d!=4);}});
+  const mask=0;
+  const fd=(0<<3)|mask; let rem=fd; for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((fd<<10)|rem)^0x5412; const g=i=>((fb>>>i)&1)==1;
+  for(let i=0;i<=5;i++)set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8));
+  for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(size-1-i,8,g(i));
+  for(let i=8;i<15;i++)set(8,size-15+i,g(i));
+  set(8,size-8,true);
+  let k=0;
+  for(let right=size-1;right>=1;right-=2){ if(right==6)right=5;
+    for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=right-j, up=((right+1)&2)==0, y=up?size-1-v:v;
+      if(!fn[y][x]&&k<all.length*8){m[y][x]=((all[k>>>3]>>>(7-(k&7)))&1)==1;k++;}}}
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&(x+y)%2==0)m[y][x]=!m[y][x];
+  return m;
+}
+
+
+const ICON_CUP = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/></svg>';
+const ICON_GIFT = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8zM12 8c2-4 6-4 6-1.5S15 8 12 8z"/></svg>';
+
+const $ = id => document.getElementById(id);
+let storageOk = true;
+
+function load(){
+  try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }
+  catch(e){ storageOk = false; return null; }
+}
+function save(c){
+  try { localStorage.setItem(KEY, JSON.stringify(c)); return true; }
+  catch(e){ storageOk = false; toast('Не удалось сохранить карту. Откройте в Safari или Chrome без приватного режима.'); return false; }
+}
+function newId(){
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  return String(100000 + (a[0] % 900000));
+}
+function urlId(){
+  const id = new URLSearchParams(location.search).get('c');
+  return /^\d{6}$/.test(id || '') ? id : null;
+}
+function setUrl(id){
+  try { history.replaceState(null, '', location.pathname + '?c=' + id); } catch(e){}
+}
+
+function qrSvg(text){
+  const m = qrMatrix(text), n = m.length, q = 2; let d = '';
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (m[y][x]) d += 'M'+(x+q)+' '+(y+q)+'h1v1h-1z';
+  return '<svg viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" shape-rendering="crispEdges"><path fill="#1C1B1A" d="'+d+'"/></svg>';
+}
+
+function showGet(){
+  $('card').classList.add('hidden'); $('get').classList.remove('hidden');
+  let h=''; for(let i=0;i<GOAL;i++) h+='<div class="dot full">'+ICON_CUP+'</div>';
+  h+='<div class="dot gift">'+ICON_GIFT+'</div>';
+  $('demoRow').innerHTML=h;
+}
+function showCard(c){
+  $('get').classList.add('hidden'); $('card').classList.remove('hidden');
+  const ready = c.count >= GOAL;
+  $('num').textContent = Math.min(c.count,GOAL) + ' из ' + GOAL;
+  const left = GOAL - c.count;
+  $('hint').textContent = ready ? 'Следующий кофе — бесплатно!' : (left === 1 ? 'Ещё 1 — и следующий в подарок' : 'Ещё ' + left + ' — и шестой в подарок');
+  let s='';
+  for(let i=0;i<GOAL;i++) s += i < c.count ? '<div class="st on">'+ICON_CUP+'</div>' : '<div class="st off"></div>';
+  s += '<div class="st gift'+(ready?' ready':'')+'">'+ICON_GIFT+'</div>';
+  $('stamps').innerHTML = s;
+  $('qr').innerHTML = qrSvg('BRAF-' + c.id);
+  $('code').textContent = c.id.slice(0,3) + ' ' + c.id.slice(3);
+  $('giftBanner').classList.toggle('hidden', !ready);
+  $('stampBtn').classList.toggle('hidden', ready);
+  $('redeemBtn').classList.toggle('hidden', !ready);
+  $('giftsInfo').textContent = c.gifts > 0 ? 'Подарочных кофе получено: ' + c.gifts : '';
+}
+
+/* ПИН */
+let pinBuf = '', pinAction = null;
+function lockInfo(){
+  try { return JSON.parse(localStorage.getItem(KEY+'_lock')||'{"n":0,"until":0}'); } catch(e){ return {n:0,until:0}; }
+}
+function setLock(o){ try{ localStorage.setItem(KEY+'_lock', JSON.stringify(o)); }catch(e){} }
+function openPin(action){
+  pinAction = action; pinBuf=''; drawPins(); $('pinErr').textContent='';
+  $('pinSub').textContent = action==='stamp' ? 'Введите ПИН, чтобы отметить кофе' : 'Введите ПИН, чтобы выдать подарочный кофе';
+  $('pinVeil').classList.remove('hidden');
+  const L = lockInfo(); if (L.until > Date.now()) $('pinErr').textContent = 'Слишком много попыток. Подождите ' + Math.ceil((L.until-Date.now())/60000) + ' мин.';
+}
+function closePin(){ $('pinVeil').classList.add('hidden'); pinBuf=''; }
+function drawPins(){ [...$('pins').children].forEach((el,i)=>el.classList.toggle('f', i<pinBuf.length)); }
+async function sha(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function pinKey(k){
+  const L = lockInfo(); if (L.until > Date.now()) return;
+  if (k==='del'){ pinBuf = pinBuf.slice(0,-1); drawPins(); return; }
+  if (pinBuf.length>=4) return;
+  pinBuf += k; drawPins();
+  if (pinBuf.length===4){
+    const ok = (await sha(SALT + pinBuf)) === PIN_HASH;
+    if (ok){ setLock({n:0,until:0}); const a=pinAction; closePin(); doAction(a); }
+    else {
+      const n = L.n + 1; setLock(n>=5 ? {n:0, until: Date.now()+5*60000} : {n, until:0});
+      $('pinErr').textContent = n>=5 ? 'Слишком много попыток. Подождите 5 мин.' : 'Неверный ПИН';
+      $('pinSheet').classList.remove('shake'); void $('pinSheet').offsetWidth; $('pinSheet').classList.add('shake');
+      pinBuf=''; setTimeout(drawPins,250);
+    }
+  }
+}
+function doAction(a){
+  const c = load(); if(!c) return;
+  if (a==='stamp' && c.count < GOAL){ c.count++; c.history=(c.history||[]).concat(Date.now()).slice(-50); if(save(c)){ toast('+1 кофе отмечен'); } }
+  if (a==='redeem' && c.count >= GOAL){ c.count = 0; c.gifts=(c.gifts||0)+1; if(save(c)){ toast('Подарочный кофе выдан'); } }
+  showCard(c);
+}
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.add('hidden'),2200); }
+
+/* старт */
+(function init(){
+  let pad=''; ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
+    if(k==='') pad+='<span></span>';
+    else pad+='<button type="button" data-k="'+k+'" aria-label="'+(k==='del'?'Стереть':k)+'">'+(k==='del'?'⌫':k)+'</button>';
+  });
+  $('pad').innerHTML=pad;
+  $('pad').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) pinKey(b.dataset.k); });
+  $('pinCancel').onclick = closePin;
+  $('stampBtn').onclick = ()=>openPin('stamp');
+  $('redeemBtn').onclick = ()=>openPin('redeem');
+  $('homeBtn').onclick = ()=>$('homeVeil').classList.remove('hidden');
+  $('homeClose').onclick = ()=>$('homeVeil').classList.add('hidden');
+  $('createBtn').onclick = ()=>{
+    const c = { id:newId(), count:0, gifts:0, created:Date.now(), history:[] };
+    if(!save(c)) return;
+    setUrl(c.id); showCard(c);
+    setTimeout(()=>$('homeVeil').classList.remove('hidden'), 600);
+  };
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+
+  let c = load();
+  const uid = urlId();
+  if (!c && uid){ c = { id:uid, count:0, gifts:0, created:Date.now(), history:[] }; save(c); }
+  if (c){ setUrl(c.id); showCard(c); } else showGet();
+})();
+</script>
+</body>
+</html>
