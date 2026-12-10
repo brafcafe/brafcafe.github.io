@@ -54,6 +54,7 @@ button{font:inherit;cursor:pointer}
 .st.on{background:#fff;color:var(--red)}
 .st.off{border:2px solid rgba(255,255,255,.55)}
 .st.gift{border:2px dashed #fff;color:#fff}
+.st.gift.got{background:#FFD27A;color:var(--red);border-style:solid}
 .st.gift.ready{background:#fff;color:var(--red);border-style:solid;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .qrbox{background:#fff;color:var(--ink);margin:0 14px 14px;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -112,7 +113,7 @@ button{font:inherit;cursor:pointer}
     <div class="pass">
       <div class="pass-h"><div class="brand" style="font-size:12px">BRAF CAFE</div><div class="club">CAFE CLUB</div></div>
       <div class="prog">
-        <div><div class="lbl">Кофе куплено</div><div class="num" id="num">0 из 5</div></div>
+        <div><div class="lbl">Прогресс</div><div class="num" id="num">0 из 6</div></div>
         <div class="hint" id="hint"></div>
       </div>
       <div class="stamps" id="stamps"></div>
@@ -177,6 +178,8 @@ button{font:inherit;cursor:pointer}
 <script>
 /* ===== НАСТРОЙКИ ===== */
 const GOAL = 5;                       // сколько кофе купить, чтобы следующий был в подарок
+const TOTAL = GOAL + 1;               // всего кружков, последний — подарок
+const APP_VERSION = '5';
 const SALT = 'braf-club:';
 const PIN_HASH = 'f06adfa1db9133eb3a64f86ea2628e49150902a564a875b06d9eefec140aee49'; // SHA-256 от SALT + ПИН
 const KEY = 'braf_club_card_v1';
@@ -260,19 +263,20 @@ function showGet(){
 }
 function showCard(c){
   $('get').classList.add('hidden'); $('card').classList.remove('hidden');
-  const ready = c.count >= GOAL;
-  $('num').textContent = Math.min(c.count,GOAL) + ' из ' + GOAL;
+  const ready = c.count === GOAL, done = c.count >= TOTAL;
+  $('num').textContent = Math.min(c.count,TOTAL) + ' из ' + TOTAL;
   const left = GOAL - c.count;
-  $('hint').textContent = ready ? 'Следующий кофе — бесплатно!' : (left === 1 ? 'Ещё 1 — и следующий в подарок' : 'Ещё ' + left + ' — и шестой в подарок');
+  $('hint').textContent = done ? 'Подарок получен! Новый круг — со следующего кофе' : ready ? 'Шестой кофе — бесплатно!' : (left === 1 ? 'Ещё 1 — и шестой в подарок' : 'Ещё ' + left + ' — и шестой в подарок');
   let s='';
-  for(let i=0;i<GOAL;i++) s += i < c.count ? '<div class="st on">'+ICON_CUP+'</div>' : '<div class="st off"></div>';
-  s += '<div class="st gift'+(ready?' ready':'')+'">'+ICON_GIFT+'</div>';
+  for(let i=0;i<GOAL;i++) s += (i < c.count) ? '<div class="st on">'+ICON_CUP+'</div>' : '<div class="st off"></div>';
+  s += '<div class="st gift'+(ready?' ready':'')+(done?' got':'')+'">'+ICON_GIFT+'</div>';
   $('stamps').innerHTML = s;
   $('qr').innerHTML = qrSvg('BRAF-' + c.id);
   $('code').textContent = c.id.slice(0,3) + ' ' + c.id.slice(3);
   $('giftBanner').classList.toggle('hidden', !ready);
   $('stampBtn').classList.toggle('hidden', ready);
   $('redeemBtn').classList.toggle('hidden', !ready);
+  $('stampBtn').textContent = done ? 'Новый круг: отметить кофе' : 'Отметить кофе (для бариста)';
   $('giftsInfo').textContent = c.gifts > 0 ? 'Подарочных кофе получено: ' + c.gifts : '';
 }
 
@@ -295,22 +299,28 @@ function drawIcon(g, paths, cx, cy, size, color, lw){
 }
 function stripPng(count){
   const W = 1125, H = 432, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  g.fillStyle = '#A82235'; g.fillRect(0,0,W,H);
-  g.fillStyle = 'rgba(255,255,255,0.06)'; for (let i=0;i<9;i++){ g.beginPath(); g.arc(W-60, -40, 120 + i*70, 0, Math.PI*2); g.lineWidth = 2; g.strokeStyle='rgba(255,255,255,0.05)'; g.stroke(); }
-  const ready = count >= GOAL, n = GOAL + 1, r = 66, gap = (W - 2*90 - n*2*r) / (n-1), y = 190;
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#B8283D'); bg.addColorStop(1, '#7A1525');
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+  for (let i=0;i<7;i++){ g.beginPath(); g.arc(W+40, -80, 160 + i*80, 0, Math.PI*2); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.06)'; g.stroke(); }
+  const ready = count === GOAL, done = count >= TOTAL, n = TOTAL, r = 64, gap = (W - 2*84 - n*2*r) / (n-1), y = 176;
+  const font = s => s + 'px -apple-system, "SF Pro Display", Helvetica, Arial, sans-serif';
   for (let i=0;i<n;i++){
-    const cx = 90 + r + i*(2*r + gap);
+    const cx = 84 + r + i*(2*r + gap);
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.25)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
     g.beginPath(); g.arc(cx, y, r, 0, Math.PI*2);
     if (i < GOAL){
-      if (i < count){ g.fillStyle = '#FFFFFF'; g.fill(); drawIcon(g, CUP_D, cx+4, y, 80, '#A82235', 2.2); }
-      else { g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.45)'; g.stroke(); }
+      if (i < Math.min(count, GOAL)){ g.fillStyle = '#FFF8F0'; g.fill(); g.restore(); drawIcon(g, CUP_D, cx+4, y, 78, '#A82235', 2.3); }
+      else { g.restore(); g.beginPath(); g.arc(cx, y, r-3, 0, Math.PI*2); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.stroke();
+             g.fillStyle = 'rgba(255,255,255,0.55)'; g.font = font('600 46'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i+1), cx, y+2); }
     } else {
-      if (ready){ g.fillStyle = '#FFD27A'; g.fill(); drawIcon(g, GIFT_D, cx, y, 80, '#A82235', 2.2); }
-      else { g.setLineDash([14,10]); g.lineWidth = 5; g.strokeStyle = '#FFFFFF'; g.stroke(); g.setLineDash([]); drawIcon(g, GIFT_D, cx, y, 70, '#FFFFFF', 2); }
+      if (ready || done){ g.fillStyle = '#FFD27A'; g.fill(); g.restore(); drawIcon(g, GIFT_D, cx, y, 78, '#7A1525', 2.3); }
+      else { g.restore(); g.beginPath(); g.arc(cx, y, r-3, 0, Math.PI*2); g.setLineDash([14,10]); g.lineWidth = 5; g.strokeStyle = '#FFD27A'; g.stroke(); g.setLineDash([]); drawIcon(g, GIFT_D, cx, y, 66, '#FFD27A', 2); }
     }
   }
-  g.fillStyle = '#FFFFFF'; g.font = '600 40px -apple-system, Helvetica, Arial, sans-serif'; g.textAlign = 'center';
-  g.fillText(ready ? 'Шестой кофе — в подарок!' : 'Каждый шестой кофе — в подарок', W/2, 350);
+  const left = GOAL - count;
+  g.fillStyle = '#FFFFFF'; g.font = font('600 42'); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText(done ? 'Подарок получен — новый круг!' : ready ? 'Шестой кофе — в подарок!' : (left === GOAL ? 'Пять кофе — и шестой в подарок' : 'Ещё ' + left + ' — и шестой в подарок'), W/2, 340);
+  g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = font('500 30'); g.fillText('BRAF CAFE · CAFE CLUB', W/2, 392);
   return cv.toDataURL('image/png');
 }
 function markPng(size, bg){
@@ -322,12 +332,12 @@ function markPng(size, bg){
   return cv.toDataURL('image/png');
 }
 function passBody(c, pro){
-  const ready = c.count >= GOAL, num = c.id.slice(0,3) + ' ' + c.id.slice(3);
+  const ready = c.count === GOAL, num = c.id.slice(0,3) + ' ' + c.id.slice(3);
   const body = { barcodeValue:'BRAF-'+c.id, barcodeFormat:'QR', barcodeAltText:num, logoText:'Braf Cafe', organizationName:'Braf Cafe', description:'Braf Cafe Club',
     colorPreset:'red',
-    headerFields:[{ label:'КОФЕ', value: ready ? 'ПОДАРОК' : Math.min(c.count,GOAL)+' из '+GOAL, changeMessage:'Braf Cafe: %@' }],
+    headerFields:[{ label: ready ? 'ПОДАРОК ЖДЁТ' : 'КОФЕ', value: Math.min(c.count,TOTAL)+' из '+TOTAL, changeMessage:'Braf Cafe: %@' }],
     secondaryFields:[{ label:'КЛУБ', value:'Cafe Club' }, { label:'НОМЕР КАРТЫ', value:num }],
-    backFields:[{ label:'Как это работает', value:'Показывайте карту на кассе при покупке кофе. Пять кофе — и шестой в подарок.' },
+    backFields:[{ label:'Как это работает', value:'Показывайте карту на кассе при покупке кофе. Пять кофе — и шестой в подарок. Карта обновляется сама после каждой отметки.' },
                 { label:'Прогресс и отметки', value:'https://brafcafe.github.io' }] };
   if (pro){ body.color = '#A82235'; body.stripURL = stripPng(c.count); body.logoURL = markPng(160); body.iconURL = markPng(120, '#A82235'); }
   return body;
@@ -410,8 +420,9 @@ async function pinKey(k){
 }
 function doAction(a){
   const c = load(); if(!c) return;
-  if (a==='stamp' && c.count < GOAL){ c.count++; c.history=(c.history||[]).concat(Date.now()).slice(-50); if(save(c)){ toast('+1 кофе отмечен'); } }
-  if (a==='redeem' && c.count >= GOAL){ c.count = 0; c.gifts=(c.gifts||0)+1; if(save(c)){ toast('Подарочный кофе выдан'); } }
+  if (a==='stamp' && c.count >= TOTAL){ c.count = 1; c.history=(c.history||[]).concat(Date.now()).slice(-50); if(save(c)){ toast('Новый круг: 1 из 6'); } }
+  else if (a==='stamp' && c.count < GOAL){ c.count++; c.history=(c.history||[]).concat(Date.now()).slice(-50); if(save(c)){ toast('+1 кофе отмечен'); } }
+  if (a==='redeem' && c.count === GOAL){ c.count = TOTAL; c.gifts=(c.gifts||0)+1; if(save(c)){ toast('Подарочный кофе выдан'); } }
   showCard(c); syncWallet(c);
 }
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.add('hidden'),2200); }
@@ -441,6 +452,11 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.remove('h
   };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
 
+  (async ()=>{ try {
+    const t = await (await fetch(location.pathname + '?nc=' + Date.now(), {cache:'no-store'})).text();
+    const m = t.match(/APP_VERSION = '(\d+)'/);
+    if (m && m[1] !== APP_VERSION && !sessionStorage.getItem('upd'+m[1])){ sessionStorage.setItem('upd'+m[1],'1'); const cc = load(); location.replace(location.pathname + '?' + (cc ? 'c=' + cc.id + '&' : '') + 'v=' + m[1]); }
+  } catch(e){} })();
   let c = load();
   const uid = urlId();
   if (!c && uid){ c = { id:uid, count:0, gifts:0, created:Date.now(), history:[] }; save(c); }
